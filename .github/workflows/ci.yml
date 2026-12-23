@@ -21,7 +21,9 @@ jobs:
           enable-cache: true
 
       - name: Set up Python 3.12
-        run: uv python install 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -30,7 +32,7 @@ jobs:
           cache: "npm"
 
       - name: Install Python Dependencies
-        run: uv sync
+        run: uv sync --locked
 
       - name: Install Node Dependencies
         run: npm ci
@@ -45,4 +47,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E Browser Tests
-        run: npm run test:e2e
+        run: npm run check:e2e
