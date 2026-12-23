@@ -64,62 +64,6 @@ export async function initApp(): Promise<void> {
 
   const activeProbingAnswers: Record<string, string> = {};
 
-  // 1. Initial Data Fetch
-  try {
-    const health = await fetchHealth();
-    const healthBadge = document.getElementById("health-badge");
-    if (healthBadge) {
-      healthBadge.textContent = `Backend: ${health.status.toUpperCase()} (v${health.version})`;
-    }
-  } catch {
-    // Backend offline / mock mode
-  }
-
-  try {
-    const policies = await fetchPolicies();
-    if (policySelect && policies.length > 0) {
-      policySelect.innerHTML = "";
-      for (const p of policies) {
-        const opt = document.createElement("option");
-        opt.value = p.doc_id;
-        opt.textContent = `${p.policy_name} (${p.uin})`;
-        policySelect.appendChild(opt);
-      }
-    }
-  } catch {
-    // Ignore fetch error in stub mode
-  }
-
-  try {
-    const finops = await fetchFinOps();
-    if (finopsContainer) {
-      finopsContainer.innerHTML = "";
-      finopsContainer.appendChild(renderFinOpsPanel(finops));
-    }
-  } catch {
-    // Ignore
-  }
-
-  try {
-    const scorecard = await fetchBenchmarkScorecard();
-    if (scorecardContainer) {
-      scorecardContainer.innerHTML = "";
-      scorecardContainer.appendChild(renderScorecardPanel(scorecard));
-    }
-  } catch {
-    // Ignore
-  }
-
-  try {
-    const mcpTools = await fetchMcpTools();
-    if (mcpContainer) {
-      mcpContainer.innerHTML = "";
-      mcpContainer.appendChild(renderMcpToolsPanel(mcpTools));
-    }
-  } catch {
-    // Ignore
-  }
-
   // Helper to render Advisor Recommendation & wire Probing Option clicks
   const mountAdvisorRecommendation = (
     rec: AdvisorRecommendationResponse,
@@ -143,7 +87,7 @@ export async function initApp(): Promise<void> {
     advisorResultsSlot.appendChild(renderAdvisorRecommendation(rec, onSelectProbeOption));
   };
 
-  // 2. Wire Sample Query Pills
+  // 1. Wire Sample Query Pills
   samplePills.forEach((pill) => {
     pill.addEventListener("click", () => {
       const q = pill.getAttribute("data-query");
@@ -154,7 +98,7 @@ export async function initApp(): Promise<void> {
     });
   });
 
-  // 3. Wire 3-Mode Product Navigation Tabs
+  // 2. Wire 3-Mode Product Navigation Tabs
   const setActiveTab = (activeBtn: HTMLElement | null): void => {
     [tabQa, tabAdvisor, tabCompare].forEach((btn) => {
       if (!btn) return;
@@ -205,7 +149,37 @@ export async function initApp(): Promise<void> {
       });
   });
 
-  // 4. Query Submission Handler
+  // Accept sample and navigation clicks immediately. Enable Ask once the
+  // policy selection is ready, even if the backend is in offline mode.
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const health = await fetchHealth();
+    const healthBadge = document.getElementById("health-badge");
+    if (healthBadge) {
+      healthBadge.textContent = `Backend: ${health.status.toUpperCase()} (v${health.version})`;
+    }
+  } catch {
+    // Backend offline / mock mode
+  }
+
+  try {
+    const policies = await fetchPolicies();
+    if (policySelect && policies.length > 0) {
+      policySelect.innerHTML = "";
+      for (const p of policies) {
+        const opt = document.createElement("option");
+        opt.value = p.doc_id;
+        opt.textContent = `${p.policy_name} (${p.uin})`;
+        policySelect.appendChild(opt);
+      }
+    }
+  } catch {
+    // Ignore fetch error in stub mode
+  }
+
+  if (submitBtn) submitBtn.disabled = false;
+
+  // 3. Query Submission Handler
   const handleQuery = async (): Promise<void> => {
     const query = queryInput?.value.trim();
     if (!query) return;
@@ -331,6 +305,37 @@ export async function initApp(): Promise<void> {
       void handleQuery();
     }
   });
+
+  // Dashboard panels can load independently of query submission.
+  try {
+    const finops = await fetchFinOps();
+    if (finopsContainer) {
+      finopsContainer.innerHTML = "";
+      finopsContainer.appendChild(renderFinOpsPanel(finops));
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    const scorecard = await fetchBenchmarkScorecard();
+    if (scorecardContainer) {
+      scorecardContainer.innerHTML = "";
+      scorecardContainer.appendChild(renderScorecardPanel(scorecard));
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    const mcpTools = await fetchMcpTools();
+    if (mcpContainer) {
+      mcpContainer.innerHTML = "";
+      mcpContainer.appendChild(renderMcpToolsPanel(mcpTools));
+    }
+  } catch {
+    // Ignore
+  }
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {
