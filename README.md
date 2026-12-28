@@ -19,6 +19,10 @@ Powered by **Gemini 2.5 Flash & Pro**, **PyMuPDF**, **Local Qdrant**, and **BM25
 
 ## 🏛️ System Architecture
 
+![Indian Insurance Multimodal RAG System Design](docs/diagrams/system-design.svg)
+
+**[Read full X vs. Y architecture trade-offs →](docs/diagrams/SYSTEM_DESIGN.md)** · [Editable Excalidraw source](docs/diagrams/system-design.excalidraw)
+
 ```mermaid
 flowchart TB
     subgraph Ingestion["Phase A: Structure-Aware Multimodal Ingestion"]
